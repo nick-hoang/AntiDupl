@@ -1107,40 +1107,48 @@ namespace AntiDupl.NET.WPF.ViewModel
                     {
                         progressDialogViewModel.ProgressMax = (uint)_resultList.Count;
                         
-                            try
+                        try
+                        {
+                            foreach (var item in _resultList)
                             {
-								foreach (var item in _resultList)
-								{
-									progressDialogViewModel.ProgressMessage = item.FirstFile.FileName;
-									//Debug.WriteLine("{0} width {1}, {2} width {3}",
-									//item.FirstFile.FileName, item.FirstFile.Width, item.SecondFile.FileName, item.SecondFile.Width);
-									//if (item.FirstFile.FileName == "15441_6PRej_D3Mp0.jpg")
-									//    Debugger.Break();
+                                progressDialogViewModel.ProgressMessage = item.FirstFile.FileName;
 
-									if (!item.CheckAllExist())
-										 forDelete.Add(item);
+                                if (!item.CheckAllExist())
+                                    forDelete.Add(item);
 
-
-									progressDialogViewModel.Progress++;
-									if (progressDialogViewModel.IsCancelled)
-										break;
-								}
+                                progressDialogViewModel.Progress++;
+                                if (progressDialogViewModel.IsCancelled)
+                                    break;
                             }
-                            catch (Exception ex)
-                            {
-                                throw;
-                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            throw;
+                        }
                     })
                     .ContinueWith(t =>
                     {
-                        foreach (var item in forDelete)
+                        if (t.IsCompleted && !t.IsFaulted)
                         {
-                            _resultList.Remove(item);
+                            // Check if we have items to remove and Result is not null
+                            if (forDelete.Any() && Result != null)
+                            {
+                                foreach (var item in forDelete)
+                                {
+                                    _resultList.Remove(item);
+                                }
+                                
+                                var view = Result as ICollectionView;
+                                if (view != null)
+                                {
+                                    view.Refresh();
+                                }
+                            }
                         }
-                        ((ICollectionView)Result).Refresh();
                         _windowService.CloseProgressWindow();
-                    },TaskScheduler.FromCurrentSynchronizationContext());
-                   _windowService.OpenProgressWindow(progressDialogViewModel);
+                    }, TaskScheduler.FromCurrentSynchronizationContext());
+                    
+                    _windowService.OpenProgressWindow(progressDialogViewModel);
                 }));
             }
         }
