@@ -40,7 +40,7 @@ namespace AntiDupl.NET.WinForms
         private Options m_options;
         private CoreOptions m_coreOptions;
 
-        private MainForm m_mainForm;
+        private Form m_mainForm;
         private MainSplitContainer m_mainSplitContainer;
 
         private ToolStripMenuItem m_fileMenuItem;
@@ -85,7 +85,7 @@ namespace AntiDupl.NET.WinForms
 
         private NewVersionMenuItem m_newVersionMenuItem;
 
-        public MainMenu(CoreLib core, Options options, CoreOptions coreOptions, MainForm mainForm, MainSplitContainer mainSplitContainer)
+        public MainMenu(CoreLib core, Options options, CoreOptions coreOptions, Form mainForm, MainSplitContainer mainSplitContainer)
         {
             m_core = core;
             m_options = options;
@@ -96,7 +96,10 @@ namespace AntiDupl.NET.WinForms
             UpdateStrings();
             UpdateResults();
             Resources.Strings.OnCurrentChange += new Resources.Strings.CurrentChangeHandler(UpdateStrings);
-            m_mainSplitContainer.OnUpdateResults += new MainSplitContainer.UpdateResultsHandler(UpdateResults);
+            if (m_mainSplitContainer != null)
+            {
+                m_mainSplitContainer.OnUpdateResults += new MainSplitContainer.UpdateResultsHandler(UpdateResults);
+            }
         }
 
         private void InitializeComponents()
@@ -159,7 +162,7 @@ namespace AntiDupl.NET.WinForms
             m_search_refreshImagesMenuItem = InitFactory.MenuItem.Create(null, null, RefreshImagesAction);
             m_search_pathsMenuItem = InitFactory.MenuItem.Create("PathsMenu", null, PathsAction);
             m_search_optionsMenuItem = InitFactory.MenuItem.Create("OptionsMenu", null, OptionsAction);
-            m_search_findSimilarImagesMenuItem = InitFactory.MenuItem.Create(null, null, FindSimilarImagesAction);
+            m_search_findSimilarImagesMenuItem = InitFactory.MenuItem.Create("StartMenu", null, FindSimilarImagesAction);
             m_search_onePathMenuItem = InitFactory.MenuItem.Create(null, null, UseOnePathAction, m_options.onePath);
             m_search_useImageDataBaseMenuItem = InitFactory.MenuItem.Create(null, null, UseImageDataBaseAction, m_options.useImageDataBase);
             m_search_checkResultsAtLoadingMenuItem = InitFactory.MenuItem.Create(null, null, CheckResultsAtLoadingAction, m_options.checkResultsAtLoading);
@@ -275,6 +278,8 @@ namespace AntiDupl.NET.WinForms
 
         private void OnSelectColumnsClick(object sender, EventArgs e)
         {
+            if (m_mainSplitContainer == null)
+                return;
             if(m_options.resultsOptions.viewMode == ResultsOptions.ViewMode.VerticalPairTable)
             {
                 SelectVerticalColumnsForm form =
@@ -297,24 +302,35 @@ namespace AntiDupl.NET.WinForms
 
         public void StartSearchAction(object sender, EventArgs e)
         {
-            SearchExecuterForm searchExecuterForm = new SearchExecuterForm(m_core, m_options, m_coreOptions, m_mainSplitContainer, m_mainForm);
-            searchExecuterForm.Execute();
+            // Open the full MainForm for duplicate search
+            MainForm mainForm = new MainForm();
+            mainForm.Show();
         }
 
         public void RefreshResultsAction(object sender, EventArgs e)
         {
+            if (m_mainSplitContainer == null)
+                return;
             ProgressForm progressForm = new ProgressForm(ProgressForm.Type.RefreshResults, m_core, m_options, m_coreOptions, m_mainSplitContainer);
             progressForm.Execute();
         }
 
         private void RefreshImagesAction(object sender, EventArgs e)
         {
+            if (m_mainSplitContainer == null)
+                return;
             ProgressForm progressForm = new ProgressForm(ProgressForm.Type.ClearDatabase, m_core, m_options, m_coreOptions, m_mainSplitContainer);
             progressForm.Execute();
         }
 
         public void FindSimilarImagesAction(object sender, EventArgs e)
         {
+            if (m_mainSplitContainer == null)
+            {
+                MessageBox.Show("This feature requires the full duplicate search interface.", "Find Similar Images", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             CoreResult currentResult = m_mainSplitContainer.resultsListView.GetCurrentResult();
             if (currentResult == null)
             {
@@ -361,18 +377,24 @@ namespace AntiDupl.NET.WinForms
 
         public void UndoAction(object sender, EventArgs e)
         {
+            if (m_mainSplitContainer == null)
+                return;
             ProgressForm progressForm = new ProgressForm(ProgressForm.Type.Undo, m_core, m_options, m_coreOptions, m_mainSplitContainer);
             progressForm.Execute();
         }
 
         public void RedoAction(object sender, EventArgs e)
         {
+            if (m_mainSplitContainer == null)
+                return;
             ProgressForm progressForm = new ProgressForm(ProgressForm.Type.Redo, m_core, m_options, m_coreOptions, m_mainSplitContainer);
             progressForm.Execute();
         }
 
         public void SelectAllAction(object sender, EventArgs e)
         {
+            if (m_mainSplitContainer == null)
+                return;
             m_mainSplitContainer.resultsListView.SetRowSelection(true);
             m_mainSplitContainer.resultsListView.Invalidate();
         }
@@ -404,7 +426,10 @@ namespace AntiDupl.NET.WinForms
                 m_coreOptions.Save(m_options.coreOptionsFileName);
                 ProgressForm progressForm = new ProgressForm(ProgressForm.Type.SaveResults, m_core, m_options, m_coreOptions, m_mainSplitContainer);
                 progressForm.Execute();
-                m_mainForm.UpdateCaption();
+                if (m_mainForm is MainForm mainForm)
+                {
+                    mainForm.UpdateCaption();
+                }
             }
         }
 
@@ -436,7 +461,10 @@ namespace AntiDupl.NET.WinForms
                 ProgressForm loadProgressForm = new ProgressForm(ProgressForm.Type.LoadResults, m_core, m_options, m_coreOptions, m_mainSplitContainer);
                 loadProgressForm.Execute();
 
-                m_mainForm.UpdateCaption();
+                if (m_mainForm is MainForm mainForm)
+                {
+                    mainForm.UpdateCaption();
+                }
                 m_options.Change();
             }
         }
@@ -528,8 +556,11 @@ namespace AntiDupl.NET.WinForms
 
             m_edit_undoMenuItem.Enabled = m_core.CanApply(CoreDll.ActionEnableType.Undo);
             m_edit_redoMenuItem.Enabled = m_core.CanApply(CoreDll.ActionEnableType.Redo);
-            m_edit_selectAllMenuItem.Enabled = hasResults;
-            m_search_findSimilarImagesMenuItem.Enabled = hasResults;
+            m_edit_selectAllMenuItem.Enabled = hasResults && m_mainSplitContainer != null;
+            m_search_findSimilarImagesMenuItem.Enabled = hasResults && m_mainSplitContainer != null;
+            m_view_selectColumnsMenuItem.Enabled = m_mainSplitContainer != null;
+            m_search_refreshResultsMenuItem.Enabled = m_mainSplitContainer != null;
+            m_search_refreshImagesMenuItem.Enabled = m_mainSplitContainer != null;
         }
     }
 }
