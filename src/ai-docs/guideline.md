@@ -11,7 +11,6 @@ The project is structured as a Visual Studio solution (`AntiDupl.sln`) with the 
 -   **`AntiDupl/`**: The core engine written in C++. It handles image processing, comparison, and search algorithms.
 -   **`AntiDupl.NET.Core/`**: A .NET 6 library that acts as a wrapper around the native C++ core. It uses P/Invoke (`DllImport`) to call functions from the C++ DLL. This is the bridge between the native code and the managed .NET applications.
 -   **`AntiDupl.NET.WinForms/`**: A GUI front-end built with Windows Forms.
--   **`AntiDupl.NET.WPF/`**: A more modern GUI front-end built with WPF (Windows Presentation Foundation), following an MVVM (Model-View-ViewModel) pattern.
 
 ## 2. Technologies and Dependencies
 
@@ -31,15 +30,14 @@ The project is structured as a Visual Studio solution (`AntiDupl.sln`) with the 
 -   **Framework**: .NET 6.0
 -   **Languages**: C#
 -   **UI Frameworks**:
-    -   Windows Forms (`AntiDupl.NET.WinForms`)
-    -   WPF (`AntiDupl.NET.WPF`)
--   **Key Dependencies**: Dependencies are managed via NuGet, as defined in the `.csproj` files. The WPF project also uses `TinyIoC` for dependency injection.
+    -   Windows Forms (`AntiDupl.NET.WinForms`)    
+-   **Key Dependencies**: Dependencies are managed via NuGet, as defined in the `.csproj` files.
 
 ## 3. Coding Conventions
 
 Adherence to existing coding styles is critical. Analyze the surrounding code before making changes.
 
-### C# Style (`.Core`, `.WinForms`, `.WPF`)
+### C# Style (`.Core`, `.WinForms`)
 
 -   **Naming**:
     -   Use `PascalCase` for classes, methods, properties, and enums.
@@ -49,11 +47,6 @@ Adherence to existing coding styles is critical. Analyze the surrounding code be
     -   Braces (`{}`) are placed on a new line (Allman style).
     -   Use 4 spaces for indentation, not tabs.
 -   **P/Invoke**: The `AntiDupl.NET.Core` project heavily uses `[DllImport]` to interface with the C++ DLL. Pay close attention to data types, marshalling (`Marshal`), and memory management (`GCHandle`) when working with this layer. Unsafe code (`AllowUnsafeBlocks`) is enabled for performance-critical interop.
--   **WPF**: The WPF project uses the MVVM pattern.
-    -   **Views**: XAML files in the `View/` directory.
-    -   **ViewModels**: C# classes in the `ViewModel/` directory.
-    -   **Models**: C# classes in the `Model/` directory.
-    -   Dependency Injection is handled by `TinyIoC`.
 
 ### C++ Style (`AntiDupl/`)
 
@@ -76,8 +69,8 @@ Adherence to existing coding styles is critical. Analyze the surrounding code be
 1.  **Identify the right layer**:
     -   For core image processing or algorithm changes, modify the C++ `AntiDupl/` project.
     -   To expose new core features to the UI, update the C# wrapper in `AntiDupl.NET.Core/`.
-    -   For UI-only changes, modify the appropriate `AntiDupl.NET.WinForms/` or `AntiDupl.NET.WPF/` project.
-2.  **Maintain consistency**: If you add a feature that impacts the UI, it should ideally be implemented in both the WinForms and WPF applications.
+    -   For UI-only changes, modify the `AntiDupl.NET.WinForms/` project.
+2.  **Maintain consistency**: If you add a feature that impacts the UI, it should ideally be implemented inthe WinForms applications.
 3.  **Follow conventions**: Do not introduce new coding styles or libraries without a strong justification. Match the patterns and style of the existing code.
 4.  **Testing**: The project currently lacks an automated test suite. All changes must be manually tested to ensure they do not break existing functionality.
 
