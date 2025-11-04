@@ -122,10 +122,9 @@ namespace ad
 		TImageDataPtrs* pImageDataPtrs = new TImageDataPtrs();
 		for(TStorage::iterator it = m_storage.begin(); it != m_storage.end(); ++it)
 		{
-			if(it->second->data != NULL && it->second->data->filled)
-			{
-				pImageDataPtrs->push_back(it->second);
-			}
+			// Include all images in storage, not just those with filled pixel data
+			// The caller will handle filling pixel data if needed
+			pImageDataPtrs->push_back(it->second);
 		}
 		return pImageDataPtrs;
 	}

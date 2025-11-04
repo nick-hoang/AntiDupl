@@ -139,10 +139,54 @@ namespace ad
         sourceImageInfo.width = pSourceImageInfo->width;
         sourceImageInfo.height = pSourceImageInfo->height;
 
+        // Search for images in configured search paths to populate storage
+        // This ensures we have images to compare against
+        // If no search paths are configured, search the source image's directory
+        TImageDataPtrs searchResults;
+        TSearcher searcher(this, &searchResults);
+        
+        if(m_pOptions->searchPaths.Size() == 0)
+        {
+            // No search paths configured, use source image's directory
+            TString sourcePath = sourceImageInfo.path.Original();
+            TString sourceDirectory = GetFileDirectory(sourcePath.c_str());
+            
+            // Set search path to source directory using Import with adPathWSFPtr format
+            adPathWSF tempPathArray[1];
+            size_t sourceDirLen = sourceDirectory.length();
+            if(sourceDirLen < MAX_PATH_EX)
+            {
+                for(size_t i = 0; i < sourceDirLen && i < MAX_PATH_EX; i++)
+                    tempPathArray[0][i] = sourceDirectory[i];
+                tempPathArray[0][sourceDirLen] = L'\0';
+                tempPathArray[0][MAX_PATH_EX] = TRUE; // enable subfolder
+                m_pOptions->searchPaths.Import((adPathWSFPtr)tempPathArray, 1);
+                
+                // Search for images
+                searcher.SearchImages();
+                
+                // Clear the temporary path
+                m_pOptions->searchPaths.Import((adPathWSFPtr)NULL, 0);
+            }
+        }
+        else
+        {
+            // Use existing configured search paths
+            searcher.SearchImages();
+        }
+
         // Get or create TImageData for source image
         TImageDataPtr pSourceImageData = m_pImageDataStorage->Get(sourceImageInfo);
         if(pSourceImageData == NULL)
             return pResult;
+
+        // Load the source image file into memory if needed
+        if(pSourceImageData->hGlobal == NULL)
+        {
+            pSourceImageData->hGlobal = LoadFileToMemory(pSourceImageData->path.Original().c_str());
+            if(pSourceImageData->hGlobal == NULL)
+                return pResult;
+        }
 
         // Ensure pixel data is filled
         if(pSourceImageData->PixelDataFillingNeed(m_pOptions))
@@ -172,11 +216,29 @@ namespace ad
         m_pOptions->compare.ratioControl = FALSE;
 
         // Compare source image with all other images
+        TDataCollector dataCollector(this);
         for(TImageDataPtrs::iterator it = pImageDataPtrs->begin(); it != pImageDataPtrs->end(); ++it)
         {
             TImageDataPtr pOtherImageData = *it;
             // Skip the same image
             if(TPath::EqualByPath(pSourceImageData->path, pOtherImageData->path))
+                continue;
+
+            // Ensure other image has pixel data filled
+            if(pOtherImageData->PixelDataFillingNeed(m_pOptions))
+            {
+                // Load file into memory if needed
+                if(pOtherImageData->hGlobal == NULL)
+                {
+                    pOtherImageData->hGlobal = LoadFileToMemory(pOtherImageData->path.Original().c_str());
+                    if(pOtherImageData->hGlobal == NULL)
+                        continue;
+                }
+                dataCollector.Fill(pOtherImageData);
+            }
+
+            // Skip if pixel data is not filled
+            if(pOtherImageData->data == NULL || !pOtherImageData->data->filled)
                 continue;
 
             double difference;
