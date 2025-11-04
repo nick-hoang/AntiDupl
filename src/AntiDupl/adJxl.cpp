@@ -72,7 +72,7 @@ namespace ad
 					JXL_DEC_FULL_IMAGE))
 			{
 #ifdef AD_LOGGER_ENABLE
-				AD_LOG("JxlDecoderSubscribeEvents failed\n);
+				AD_LOG("JxlDecoderSubscribeEvents failed\n");
 #endif//AD_LOGGER_ENABLE
 				return NULL;
 			}
@@ -82,7 +82,7 @@ namespace ad
 				runner.get()))
 			{
 #ifdef AD_LOGGER_ENABLE
-				AD_LOG("JxlDecoderSetParallelRunner failed\n);
+				AD_LOG("JxlDecoderSetParallelRunner failed\n");
 #endif//AD_LOGGER_ENABLE
 				return NULL;
 			}
@@ -118,7 +118,7 @@ namespace ad
 					if (JXL_DEC_SUCCESS != JxlDecoderGetBasicInfo(decoder.get(), &info))
 					{
 #ifdef AD_LOGGER_ENABLE
-						AD_LOG("JxlDecoderGetBasicInfo failed\n);
+						AD_LOG("JxlDecoderGetBasicInfo failed\n");
 #endif//AD_LOGGER_ENABLE
 						return NULL;
 					}
@@ -131,23 +131,24 @@ namespace ad
 				else if (status == JXL_DEC_COLOR_ENCODING)
 				{
 					// Get the ICC color profile of the pixel data
-					size_t icc_size;
+					size_t icc_size = 0;
 					if (JXL_DEC_SUCCESS !=
 						JxlDecoderGetICCProfileSize(
-							decoder.get(), &format, JXL_COLOR_PROFILE_TARGET_DATA, &icc_size))
+							decoder.get(), JXL_COLOR_PROFILE_TARGET_DATA, &icc_size))
 					{
 #ifdef AD_LOGGER_ENABLE
-						AD_LOG("JxlDecoderGetICCProfileSize failed\n);
+						AD_LOG("JxlDecoderGetICCProfileSize failed\n");
 #endif//AD_LOGGER_ENABLE
 						return NULL;
 					}
-					//icc_profile->resize(icc_size);
-					//if (JXL_DEC_SUCCESS != JxlDecoderGetColorAsICCProfile(
-					//	decoder.get(), &format,
-					//	JXL_COLOR_PROFILE_TARGET_DATA,
-					//	icc_profile->data(), icc_profile->size())) {
-					//	return NULL;
-					//}
+					// Example to fetch ICC profile with new API:
+					// std::vector<uint8_t> icc_profile;
+					// icc_profile.resize(icc_size);
+					// if (JXL_DEC_SUCCESS != JxlDecoderGetColorAsICCProfile(
+					//     decoder.get(), JXL_COLOR_PROFILE_TARGET_DATA,
+					//     icc_profile.data(), icc_profile.size())) {
+					//     return NULL;
+					// }
 				}
 				else if (status == JXL_DEC_NEED_IMAGE_OUT_BUFFER)
 				{
@@ -156,13 +157,13 @@ namespace ad
 						JxlDecoderImageOutBufferSize(decoder.get(), &format, &buffer_size))
 					{
 #ifdef AD_LOGGER_ENABLE
-						AD_LOG("JxlDecoderImageOutBufferSize failed\n);
+						AD_LOG("JxlDecoderImageOutBufferSize failed\n");
 #endif//AD_LOGGER_ENABLE
 						return NULL;
 					}
 					if (buffer_size != xsize * ysize * 4) {
 #ifdef AD_LOGGER_ENABLE
-						AD_LOG("Invalid out buffer size");
+						AD_LOG("Invalid out buffer size\n");
 #endif//AD_LOGGER_ENABLE
 						return NULL;
 					}
