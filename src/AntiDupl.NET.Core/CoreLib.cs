@@ -522,6 +522,58 @@ namespace AntiDupl.NET.Core
             return m_dll.adLoadBitmapW(m_handle, path, Marshal.UnsafeAddrOfPinnedArrayElement(pBitmap, 0));
         }
 
+        public CoreResult[] SearchSimilar(CoreImageInfo imageInfo)
+        {
+            CoreDll.adImageInfoW imageInfoW = new CoreDll.adImageInfoW();
+            imageInfoW.id = (IntPtr)imageInfo.id;
+            imageInfoW.path = imageInfo.path;
+            imageInfoW.size = imageInfo.size;
+            imageInfoW.time = imageInfo.time;
+            imageInfoW.hash = imageInfo.hash;
+            imageInfoW.type = imageInfo.type;
+            imageInfoW.width = imageInfo.width;
+            imageInfoW.height = imageInfo.height;
+            imageInfoW.blockiness = imageInfo.blockiness;
+            imageInfoW.blurring = imageInfo.blurring;
+            imageInfoW.exifInfo = imageInfo.exifInfo;
+
+            IntPtr pImageInfo = Marshal.AllocHGlobal(Marshal.SizeOf(imageInfoW));
+            Marshal.StructureToPtr(imageInfoW, pImageInfo, false);
+
+            IntPtr pResults = IntPtr.Zero;
+            IntPtr resultSize = IntPtr.Zero;
+
+            try
+            {
+                if (m_dll.adSearchSimilarW(m_handle, pImageInfo, out pResults, out resultSize) == Error.Ok)
+                {
+                    int count = resultSize.ToInt32();
+                    if (count > 0)
+                    {
+                        CoreResult[] results = new CoreResult[count];
+                        int sizeOfResult = Marshal.SizeOf(typeof(CoreDll.adResultW));
+                        for (int i = 0; i < count; i++)
+                        {
+                            IntPtr pResult = new IntPtr(pResults.ToInt64() + i * sizeOfResult);
+                            CoreDll.adResultW resultW = (CoreDll.adResultW)Marshal.PtrToStructure(pResult, typeof(CoreDll.adResultW));
+                            results[i] = new CoreResult(ref resultW);
+                        }
+                        return results;
+                    }
+                }
+            }
+            finally
+            {
+                if (pResults != IntPtr.Zero)
+                {
+                    m_dll.adReleaseMemory(pResults);
+                }
+                Marshal.FreeHGlobal(pImageInfo);
+            }
+
+            return new CoreResult[0];
+        }
+
         //-----------Public properties----------------------------------------------
 
         #region Public properties

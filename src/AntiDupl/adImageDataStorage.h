@@ -38,6 +38,7 @@ namespace ad
 		~TImageDataStorage() {ClearMemory();}
 
 		TImageDataPtr Get(const TImageInfo& imageInfo);
+		TImageDataPtrs* GetImageData();
 
 		adError Load(const TChar *path, bool allLoad = false);
 		adError Save(const TChar *path);

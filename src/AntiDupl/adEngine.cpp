@@ -36,6 +36,9 @@
 #include "adPerformance.h"
 #include "adLogger.h"
 #include "adFileUtils.h"
+#include "adImageComparer.h"
+#include "adDataCollector.h"
+#include "AntiDupl.h"
 
 namespace ad
 {
@@ -119,5 +122,76 @@ namespace ad
 
         m_pImageDataPtrs->clear();
         m_pStatus->Reset();
+    }
+
+    TResultStorage* TEngine::SearchSimilar(const adImageInfoW* pSourceImageInfo)
+    {
+        TResultStorage* pResult = new TResultStorage(this);
+        if(pSourceImageInfo == NULL)
+            return pResult;
+
+        // Convert adImageInfoW to TImageInfo
+        TImageInfo sourceImageInfo(pSourceImageInfo->path);
+        sourceImageInfo.size = pSourceImageInfo->size;
+        sourceImageInfo.time = pSourceImageInfo->time;
+        sourceImageInfo.hash = pSourceImageInfo->hash;
+        sourceImageInfo.type = pSourceImageInfo->type;
+        sourceImageInfo.width = pSourceImageInfo->width;
+        sourceImageInfo.height = pSourceImageInfo->height;
+
+        // Get or create TImageData for source image
+        TImageDataPtr pSourceImageData = m_pImageDataStorage->Get(sourceImageInfo);
+        if(pSourceImageData == NULL)
+            return pResult;
+
+        // Ensure pixel data is filled
+        if(pSourceImageData->PixelDataFillingNeed(m_pOptions))
+        {
+            TDataCollector dataCollector(this);
+            dataCollector.Fill(pSourceImageData);
+        }
+
+        if(pSourceImageData->data == NULL || !pSourceImageData->data->filled)
+            return pResult;
+
+        // Create ImageComparer
+        TImageComparer* pImageComparer = CreateImageComparer(this);
+        if(pImageComparer == NULL)
+            return pResult;
+
+        // Get all images from storage
+        TImageDataPtrs* pImageDataPtrs = m_pImageDataStorage->GetImageData();
+        if(pImageDataPtrs == NULL)
+        {
+            delete pImageComparer;
+            return pResult;
+        }
+
+        // Temporarily disable ratio control for similarity search
+        adBool originalRatioControl = m_pOptions->compare.ratioControl;
+        m_pOptions->compare.ratioControl = FALSE;
+
+        // Compare source image with all other images
+        for(TImageDataPtrs::iterator it = pImageDataPtrs->begin(); it != pImageDataPtrs->end(); ++it)
+        {
+            TImageDataPtr pOtherImageData = *it;
+            // Skip the same image
+            if(TPath::EqualByPath(pSourceImageData->path, pOtherImageData->path))
+                continue;
+
+            double difference;
+            if(pImageComparer->IsSimilar(pSourceImageData, pOtherImageData, &difference))
+            {
+                pResult->AddDuplImagePair(pSourceImageData, pOtherImageData, difference, AD_TRANSFORM_TURN_0);
+            }
+        }
+
+        // Restore original ratio control setting
+        m_pOptions->compare.ratioControl = originalRatioControl;
+
+        delete pImageComparer;
+        delete pImageDataPtrs;
+
+        return pResult;
     }
 }

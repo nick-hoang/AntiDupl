@@ -599,3 +599,56 @@ DLLAPI adError adLoadBitmapW(adEngineHandle handle, const adCharW* fileName, adB
     return ad::LoadBitmap(fileName, pBitmap, handle->Options());
 }
 
+DLLAPI adError adSearchSimilarW(adEngineHandle handle, const adImageInfoW* pSourceImageInfo, adResultPtrW* ppResult, adSizePtr pResultSize)
+{
+    CHECK_HANDLE CHECK_POINTER(pSourceImageInfo) CHECK_POINTER(ppResult) CHECK_POINTER(pResultSize)
+
+    ad::TResultStorage* pResult = handle->SearchSimilar(pSourceImageInfo);
+    if(pResult == NULL)
+        return AD_ERROR_UNKNOWN;
+
+    // Get result size first
+    size_t startFrom = (size_t)(-1);
+    size_t size = 1;
+    adResultPtrW pNullResult = NULL;
+    adError error = pResult->Export(&startFrom, pNullResult, &size);
+    if(error == AD_ERROR_INVALID_START_POSITION)
+    {
+        size_t resultSize = startFrom;
+        if(resultSize > 0)
+        {
+            adResultW* pResults = new adResultW[resultSize];
+            startFrom = 0;
+            size = resultSize;
+            error = pResult->Export(&startFrom, pResults, &size);
+            if(error == AD_OK)
+            {
+                *ppResult = pResults;
+                *pResultSize = resultSize;
+                delete pResult;
+                return AD_OK;
+            }
+            delete[] pResults;
+        }
+        else
+        {
+            *ppResult = NULL;
+            *pResultSize = 0;
+            delete pResult;
+            return AD_OK;
+        }
+    }
+    
+    delete pResult;
+    return error;
+}
+
+DLLAPI adError adReleaseMemory(adResultPtrW pMemory)
+{
+    if(pMemory != NULL)
+    {
+        delete[] pMemory;
+    }
+    return AD_OK;
+}
+

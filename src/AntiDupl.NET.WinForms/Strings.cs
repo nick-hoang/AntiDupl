@@ -288,6 +288,7 @@ namespace AntiDupl.NET.WinForms
         public string MainMenu_Search_StartMenuItem_Text;
         public string MainMenu_Search_RefreshResultsMenuItem_Text;
         public string MainMenu_Search_RefreshImagesMenuItem_Text;
+        public string MainMenu_Search_FindSimilarImagesMenuItem_Text;
         public string MainMenu_Search_PathsMenuItem_Text;
         public string MainMenu_Search_OptionsMenuItem_Text;
         public string MainMenu_Search_OnePathMenuItem_Text;
@@ -324,6 +325,7 @@ namespace AntiDupl.NET.WinForms
         public string ImagePreviewContextMenu_MoveAndRenameImageToNeighbourItem_Text;
         public string ImagePreviewContextMenu_MoveGroupToNeighbourItem_Text;
         public string ImagePreviewContextMenu_RenameGroupAsNeighbourItem_Text;
+        public string ImagePreviewContextMenu_FindSimilarImages_Text;
 
         public string ImagePreviewPanel_EXIF_Text;
         public string ImagePreviewPanel_EXIF_Tooltip_ImageDescription;

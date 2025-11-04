@@ -117,6 +117,19 @@ namespace ad
 		return it->second;
 	}
 
+	TImageDataPtrs* TImageDataStorage::GetImageData()
+	{
+		TImageDataPtrs* pImageDataPtrs = new TImageDataPtrs();
+		for(TStorage::iterator it = m_storage.begin(); it != m_storage.end(); ++it)
+		{
+			if(it->second->data != NULL && it->second->data->filled)
+			{
+				pImageDataPtrs->push_back(it->second);
+			}
+		}
+		return pImageDataPtrs;
+	}
+
 	adError TImageDataStorage::Load(const TChar *path, bool allLoad)
 	{
 		if(!IsDirectoryExists(path))

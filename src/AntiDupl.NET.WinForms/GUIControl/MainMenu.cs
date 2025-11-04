@@ -72,6 +72,7 @@ namespace AntiDupl.NET.WinForms
         private ToolStripMenuItem m_search_refreshImagesMenuItem;
         private ToolStripMenuItem m_search_pathsMenuItem;
         private ToolStripMenuItem m_search_optionsMenuItem;
+        private ToolStripMenuItem m_search_findSimilarImagesMenuItem;
         private ToolStripMenuItem m_search_onePathMenuItem;
         private ToolStripMenuItem m_search_useImageDataBaseMenuItem;
         private ToolStripMenuItem m_search_checkResultsAtLoadingMenuItem;
@@ -158,6 +159,7 @@ namespace AntiDupl.NET.WinForms
             m_search_refreshImagesMenuItem = InitFactory.MenuItem.Create(null, null, RefreshImagesAction);
             m_search_pathsMenuItem = InitFactory.MenuItem.Create("PathsMenu", null, PathsAction);
             m_search_optionsMenuItem = InitFactory.MenuItem.Create("OptionsMenu", null, OptionsAction);
+            m_search_findSimilarImagesMenuItem = InitFactory.MenuItem.Create(null, null, FindSimilarImagesAction);
             m_search_onePathMenuItem = InitFactory.MenuItem.Create(null, null, UseOnePathAction, m_options.onePath);
             m_search_useImageDataBaseMenuItem = InitFactory.MenuItem.Create(null, null, UseImageDataBaseAction, m_options.useImageDataBase);
             m_search_checkResultsAtLoadingMenuItem = InitFactory.MenuItem.Create(null, null, CheckResultsAtLoadingAction, m_options.checkResultsAtLoading);
@@ -167,6 +169,8 @@ namespace AntiDupl.NET.WinForms
             m_searchMenuItem.DropDownItems.Add(m_search_startMenuItem);
             m_searchMenuItem.DropDownItems.Add(m_search_refreshResultsMenuItem);
             m_searchMenuItem.DropDownItems.Add(m_search_refreshImagesMenuItem);
+            m_searchMenuItem.DropDownItems.Add(new ToolStripSeparator());
+            m_searchMenuItem.DropDownItems.Add(m_search_findSimilarImagesMenuItem);
             m_searchMenuItem.DropDownItems.Add(new ToolStripSeparator());
             m_searchMenuItem.DropDownItems.Add(m_search_pathsMenuItem);
             m_searchMenuItem.DropDownItems.Add(m_search_optionsMenuItem);
@@ -229,6 +233,7 @@ namespace AntiDupl.NET.WinForms
             m_search_startMenuItem.Text = s.MainMenu_Search_StartMenuItem_Text;
             m_search_refreshResultsMenuItem.Text = s.MainMenu_Search_RefreshResultsMenuItem_Text;
             m_search_refreshImagesMenuItem.Text = s.MainMenu_Search_RefreshImagesMenuItem_Text;
+            m_search_findSimilarImagesMenuItem.Text = s.MainMenu_Search_FindSimilarImagesMenuItem_Text;
             m_search_pathsMenuItem.Text = s.MainMenu_Search_PathsMenuItem_Text;
             m_search_optionsMenuItem.Text = s.MainMenu_Search_OptionsMenuItem_Text;
             m_search_onePathMenuItem.Text = s.MainMenu_Search_OnePathMenuItem_Text;
@@ -306,6 +311,52 @@ namespace AntiDupl.NET.WinForms
         {
             ProgressForm progressForm = new ProgressForm(ProgressForm.Type.ClearDatabase, m_core, m_options, m_coreOptions, m_mainSplitContainer);
             progressForm.Execute();
+        }
+
+        public void FindSimilarImagesAction(object sender, EventArgs e)
+        {
+            CoreResult currentResult = m_mainSplitContainer.resultsListView.GetCurrentResult();
+            if (currentResult == null)
+            {
+                MessageBox.Show("Please select a result first.", "Find Similar Images", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            CoreImageInfo imageInfo = null;
+            if (currentResult.type == CoreDll.ResultType.DuplImagePair)
+            {
+                imageInfo = currentResult.first;
+            }
+            else if (currentResult.type == CoreDll.ResultType.DefectImage)
+            {
+                imageInfo = currentResult.first;
+            }
+
+            if (imageInfo == null)
+            {
+                MessageBox.Show("No image available for similarity search.", "Find Similar Images", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                CoreResult[] results = m_core.SearchSimilar(imageInfo);
+                if (results != null && results.Length > 0)
+                {
+                    SimilarImagesForm similarImagesForm = new(m_core, results);
+                    similarImagesForm.ShowDialog();
+                }
+                else
+                {
+                    MessageBox.Show(Resources.Strings.Current.ImagePreviewContextMenu_FindSimilarImages_Text + " - No similar images found.",
+                        "Find Similar Images", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error searching for similar images: " + ex.Message,
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         public void UndoAction(object sender, EventArgs e)
@@ -478,6 +529,7 @@ namespace AntiDupl.NET.WinForms
             m_edit_undoMenuItem.Enabled = m_core.CanApply(CoreDll.ActionEnableType.Undo);
             m_edit_redoMenuItem.Enabled = m_core.CanApply(CoreDll.ActionEnableType.Redo);
             m_edit_selectAllMenuItem.Enabled = hasResults;
+            m_search_findSimilarImagesMenuItem.Enabled = hasResults;
         }
     }
 }

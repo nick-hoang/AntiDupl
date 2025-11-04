@@ -50,6 +50,7 @@ namespace AntiDupl.NET.WinForms
 
         private ToolStripButton m_startButton;
         private ToolStripButton m_refreshButton;
+        private ToolStripButton m_findSimilarImagesButton;
         private ToolStripButton m_pathsButton;
         private ToolStripButton m_optionsButton;
         private ToolStripComboBox m_thresholdDifferenceComboBox;
@@ -94,6 +95,7 @@ namespace AntiDupl.NET.WinForms
 
             m_startButton = InitFactory.ToolButton.Create("StartButton", null, m_mainMenu.StartSearchAction);
             m_refreshButton = InitFactory.ToolButton.Create("RefreshButton", null, m_mainMenu.RefreshResultsAction);
+            m_findSimilarImagesButton = InitFactory.ToolButton.Create(null, null, m_mainMenu.FindSimilarImagesAction);
             m_pathsButton = InitFactory.ToolButton.Create("PathsButton", null, m_mainMenu.PathsAction);
             m_optionsButton = InitFactory.ToolButton.Create("OptionsButton", null, m_mainMenu.OptionsAction);
             
@@ -150,6 +152,7 @@ namespace AntiDupl.NET.WinForms
 
             m_startButton.ToolTipText = s.MainMenu_Search_StartMenuItem_Text;
             m_refreshButton.ToolTipText = s.MainMenu_Search_RefreshResultsMenuItem_Text;
+            m_findSimilarImagesButton.ToolTipText = s.MainMenu_Search_FindSimilarImagesMenuItem_Text;
             m_pathsButton.ToolTipText = s.MainMenu_Search_PathsMenuItem_Text;
             m_optionsButton.ToolTipText = s.MainMenu_Search_OptionsMenuItem_Text;
             m_thresholdDifferenceComboBox.ToolTipText = s.CoreOptionsForm_ThresholdDifferenceLabeledComboBox_Text;
@@ -202,6 +205,9 @@ namespace AntiDupl.NET.WinForms
 
             m_undoButton.Enabled = m_core.CanApply(CoreDll.ActionEnableType.Undo);
             m_redoButton.Enabled = m_core.CanApply(CoreDll.ActionEnableType.Redo);
+            
+            bool hasResults = m_core.GetResultSize() > 0;
+            m_findSimilarImagesButton.Enabled = hasResults;
         }
 
         /// <summary>
@@ -239,6 +245,7 @@ namespace AntiDupl.NET.WinForms
             Items.Add(new ToolStripSeparator());
             Items.Add(m_startButton);
             Items.Add(m_refreshButton);
+            Items.Add(m_findSimilarImagesButton);
             Items.Add(m_pathsButton);
             Items.Add(m_optionsButton);
             Items.Add(m_thresholdDifferenceComboBox);

@@ -55,6 +55,7 @@ namespace ad
         ~TEngine();
 
         void Search();
+        TResultStorage* SearchSimilar(const adImageInfoW* pSourceImageInfo);
 
         const TString & UserPath() const { return _userPath; }
         TStatus* Status() {return m_pStatus;}

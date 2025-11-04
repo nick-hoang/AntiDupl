@@ -105,7 +105,9 @@ namespace AntiDupl.NET.WinForms
             RowCount = 2;
 
             m_pictureBoxPanel = new PictureBoxPanel(m_core, m_options);
-            m_pictureBoxPanel.ContextMenuStrip = new ImagePreviewContextMenu(m_core, m_options, m_resultsListView.CoreOptions, this, m_resultsListView);
+            ImagePreviewContextMenu contextMenu = new ImagePreviewContextMenu(m_core, m_options, m_resultsListView.CoreOptions, this, m_resultsListView);
+            contextMenu.OnFindSimilarImages += new EventHandler(OnFindSimilarImages);
+            m_pictureBoxPanel.ContextMenuStrip = contextMenu;
             
             m_fileSizeLabel = new Label();
             m_fileSizeLabel.Dock = DockStyle.Fill;
@@ -582,6 +584,32 @@ namespace AntiDupl.NET.WinForms
                 MessageBox.Show(ex.Message);
             }
             return null;
+        }
+
+        private void OnFindSimilarImages(object sender, EventArgs e)
+        {
+            if (m_currentImageInfo == null)
+                return;
+
+            try
+            {
+                CoreResult[] results = m_core.SearchSimilar(m_currentImageInfo);
+                if (results != null && results.Length > 0)
+                {
+                    SimilarImagesForm similarImagesForm = new SimilarImagesForm(m_core, results);
+                    similarImagesForm.ShowDialog();
+                }
+                else
+                {
+                    MessageBox.Show(Resources.Strings.Current.ImagePreviewContextMenu_FindSimilarImages_Text + " - No similar images found.", 
+                        "Find Similar Images", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error searching for similar images: " + ex.Message, 
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
     }

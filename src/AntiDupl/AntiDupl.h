@@ -653,6 +653,9 @@ extern "C"
 	DLLAPI adError adImageInfoRenameA(adEngineHandle handle, adSize groupId, adSize index, const adCharA* newFileName);
 	DLLAPI adError adImageInfoRenameW(adEngineHandle handle, adSize groupId, adSize index, const adCharW* newFileName);
 
+	DLLAPI adError adSearchSimilarW(adEngineHandle handle, const adImageInfoW* pSourceImageInfo, adResultPtrW* ppResult, adSizePtr pResultSize);
+	DLLAPI adError adReleaseMemory(adResultPtrW pMemory);
+
     DLLAPI adError adLoadBitmapA(adEngineHandle handle, const adCharA* fileName, adBitmapPtr pBitmap);
     DLLAPI adError adLoadBitmapW(adEngineHandle handle, const adCharW* fileName, adBitmapPtr pBitmap);
 

@@ -417,6 +417,11 @@ namespace ad
         return true;
     }
     //-------------------------------------------------------------------------
+    bool TImageComparer::IsSimilar(TImageDataPtr pFirst, TImageDataPtr pSecond, double *pDifference)
+    {
+        return IsDuplPair(pFirst, pSecond, pDifference);
+    }
+    //-------------------------------------------------------------------------
 	// Фабрика возврашает движок
     TImageComparer* CreateImageComparer(TEngine *pEngine)
     {

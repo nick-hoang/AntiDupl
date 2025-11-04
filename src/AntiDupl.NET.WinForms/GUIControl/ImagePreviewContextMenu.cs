@@ -55,6 +55,9 @@ namespace AntiDupl.NET.WinForms
         private ToolStripMenuItem m_moveImageAndRenameToNeighbourItem;
         private ToolStripMenuItem m_moveGroupToNeighbourItem;
         private ToolStripMenuItem m_renameGroupAsNeighbourItem;
+        private ToolStripMenuItem m_findSimilarImagesItem;
+
+        public event EventHandler OnFindSimilarImages;
 
         
         public ImagePreviewContextMenu(CoreLib core, Options options, CoreOptions coreOptions, ImagePreviewPanel imagePreviewPanel, ResultsListView resultsListView)
@@ -86,6 +89,7 @@ namespace AntiDupl.NET.WinForms
             m_moveImageAndRenameToNeighbourItem = InitFactory.MenuItem.Create(null, null, new EventHandler(MoveAndRenameToNeighbour));
             m_moveGroupToNeighbourItem = InitFactory.MenuItem.Create(null, null, MoveGroupToNeighbour);
             m_renameGroupAsNeighbourItem = InitFactory.MenuItem.Create(null, null, RenameCurrentGroupAsNeighbour);
+            m_findSimilarImagesItem = InitFactory.MenuItem.Create(null, null, new EventHandler(FindSimilarImages));
             
             Items.Add(new ToolStripSeparator());
         }
@@ -121,6 +125,8 @@ namespace AntiDupl.NET.WinForms
                 Items.Add(m_moveGroupToNeighbourItem);
                 Items.Add(m_renameGroupAsNeighbourItem);
             }
+            Items.Add(new ToolStripSeparator());
+            Items.Add(m_findSimilarImagesItem);
         }
 
         private void UpdateStrings()
@@ -139,6 +145,15 @@ namespace AntiDupl.NET.WinForms
             m_moveImageAndRenameToNeighbourItem.Text = s.ImagePreviewContextMenu_MoveAndRenameImageToNeighbourItem_Text;
             m_moveGroupToNeighbourItem.Text = s.ImagePreviewContextMenu_MoveGroupToNeighbourItem_Text;
             m_renameGroupAsNeighbourItem.Text = s.ImagePreviewContextMenu_RenameGroupAsNeighbourItem_Text;
+            m_findSimilarImagesItem.Text = s.ImagePreviewContextMenu_FindSimilarImages_Text;
+        }
+
+        private void FindSimilarImages(object sender, EventArgs e)
+        {
+            if (OnFindSimilarImages != null)
+            {
+                OnFindSimilarImages(m_imagePreviewPanel, EventArgs.Empty);
+            }
         }
 
         private void OpenImage(object sender, EventArgs e)

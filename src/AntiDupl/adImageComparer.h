@@ -56,6 +56,7 @@ namespace ad
         virtual ~TImageComparer();
 
         void Accept(TImageDataPtr pImageData, bool add);
+        bool IsSimilar(TImageDataPtr pFirst, TImageDataPtr pSecond, double *pDifference);
 
     protected:
         virtual void Add(TImageDataPtr pImageData) = 0; // pure virtual or abstract function and requires to be overwritten in an derived class

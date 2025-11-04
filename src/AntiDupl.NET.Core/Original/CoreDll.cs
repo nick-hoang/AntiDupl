@@ -610,6 +610,16 @@ namespace AntiDupl.NET.Core.Original
         public adImageInfoRenameW_fn adImageInfoRenameW = null;
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Unicode)]
+        public delegate Error adSearchSimilarW_fn(IntPtr handle, IntPtr pSourceImageInfo, out IntPtr ppResult, out IntPtr pResultSize);
+        [DynamicModuleApi]
+        public adSearchSimilarW_fn adSearchSimilarW = null;
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Unicode)]
+        public delegate Error adReleaseMemory_fn(IntPtr pMemory);
+        [DynamicModuleApi]
+        public adReleaseMemory_fn adReleaseMemory = null;
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Unicode)]
         public delegate Error adLoadBitmapW_fn(IntPtr handle, string fileName, IntPtr pBitmap);
         [DynamicModuleApi]
         public adLoadBitmapW_fn adLoadBitmapW = null;

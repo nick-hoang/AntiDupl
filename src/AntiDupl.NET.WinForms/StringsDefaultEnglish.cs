@@ -285,6 +285,7 @@ namespace AntiDupl.NET.WinForms
             s.MainMenu_Search_StartMenuItem_Text = "Start search";
             s.MainMenu_Search_RefreshResultsMenuItem_Text = "Refresh results";
             s.MainMenu_Search_RefreshImagesMenuItem_Text = "Delete irrelevant records from a database of image";
+            s.MainMenu_Search_FindSimilarImagesMenuItem_Text = "Find Similar Images";
             s.MainMenu_Search_PathsMenuItem_Text = "Paths";
             s.MainMenu_Search_OptionsMenuItem_Text = "Options";
             s.MainMenu_Search_OnePathMenuItem_Text = "One search path";
@@ -321,6 +322,7 @@ namespace AntiDupl.NET.WinForms
             s.ImagePreviewContextMenu_MoveAndRenameImageToNeighbourItem_Text = "Move and rename image to neighbour";
             s.ImagePreviewContextMenu_MoveGroupToNeighbourItem_Text = "Move group of image in neighbour directory";
             s.ImagePreviewContextMenu_RenameGroupAsNeighbourItem_Text = "Rename group of image as neighbour image";
+            s.ImagePreviewContextMenu_FindSimilarImages_Text = "Find Similar Images";
 
             s.ImagePreviewPanel_EXIF_Text = "EXIF";
             s.ImagePreviewPanel_EXIF_Tooltip_ImageDescription = "Description: ";
